@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Grocery List Manager</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="container">
+      <header>
+        <h1>🛒 Bawa's Grocery List Manager</h1>
+        <p>Manage your grocery shopping lists</p>
+      </header>
+
+      <!-- List Management Section -->
+      <div class="list-management">
+        <div class="list-header">
+          <div class="list-selector">
+            <select id="listSelector">
+              <option value="">Select a list...</option>
+            </select>
+            <button class="btn btn-new-list" onclick="openNewListModal()">
+              + New List
+            </button>
+          </div>
+          <div class="list-actions" id="listActions" style="display: none">
+            <button class="btn btn-rename" onclick="openRenameListModal()">
+              Rename
+            </button>
+            <button class="btn btn-delete-list" onclick="deleteList()">
+              Delete List
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Add Item Section -->
+      <div class="add-section" id="addSection" style="display: none">
+        <h2>Add New Item</h2>
+        <form id="groceryForm">
+          <div class="form-row">
+            <input type="text" id="itemName" placeholder="Item name" required />
+            <input
+              type="number"
+              id="itemQuantity"
+              placeholder="Quantity"
+              min="1"
+              value="1"
+              required
+            />
+            <select id="itemCategory">
+              <option value="Produce">Produce</option>
+              <option value="Dairy">Dairy</option>
+              <option value="Bakery">Bakery</option>
+              <option value="Meat">Meat</option>
+              <option value="Pantry">Pantry</option>
+              <option value="Frozen">Frozen</option>
+              <option value="Beverages">Beverages</option>
+              <option value="Other">Other</option>
+            </select>
+            <button type="submit" class="btn btn-add">Add Item</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Filter Section -->
+      <div class="filter-section" id="filterSection" style="display: none">
+        <button class="filter-btn active" data-filter="all">All Items</button>
+        <button class="filter-btn" data-filter="active">To Buy</button>
+        <button class="filter-btn" data-filter="purchased">Purchased</button>
+      </div>
+
+      <!-- Grocery List -->
+      <div class="grocery-list">
+        <h2 id="listTitle">Select or Create a List</h2>
+        <div id="groceryItems"></div>
+        <div id="emptyState" class="empty-state show">
+          Select a list from above or create a new one to get started!
+        </div>
+      </div>
+    </div>
+
+    <!-- New List Modal -->
+    <div id="newListModal" class="modal">
+      <div class="modal-content">
+        <span class="close" onclick="closeNewListModal()">&times;</span>
+        <h2>Create New List</h2>
+        <form id="newListForm">
+          <div class="form-group">
+            <label for="newListName">List Name:</label>
+            <input
+              type="text"
+              id="newListName"
+              placeholder="e.g., Weekly Shopping, Party Supplies"
+              required
+            />
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-save">Create List</button>
+            <button
+              type="button"
+              class="btn btn-cancel"
+              onclick="closeNewListModal()"
+            >
+              Cancel
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Rename List Modal -->
+    <div id="renameListModal" class="modal">
+      <div class="modal-content">
+        <span class="close" onclick="closeRenameListModal()">&times;</span>
+        <h2>Rename List</h2>
+        <form id="renameListForm">
+          <div class="form-group">
+            <label for="renameListName">List Name:</label>
+            <input type="text" id="renameListName" required />
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-save">Save Changes</button>
+            <button
+              type="button"
+              class="btn btn-cancel"
+              onclick="closeRenameListModal()"
+            >
+              Cancel
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Edit Item Modal -->
+    <div id="editModal" class="modal">
+      <div class="modal-content">
+        <span class="close" onclick="closeEditModal()">&times;</span>
+        <h2>Edit Item</h2>
+        <form id="editForm">
+          <input type="hidden" id="editId" />
+          <div class="form-group">
+            <label for="editName">Item Name:</label>
+            <input type="text" id="editName" required />
+          </div>
+          <div class="form-group">
+            <label for="editQuantity">Quantity:</label>
+            <input type="number" id="editQuantity" min="1" required />
+          </div>
+          <div class="form-group">
+            <label for="editCategory">Category:</label>
+            <select id="editCategory">
+              <option value="Produce">Produce</option>
+              <option value="Dairy">Dairy</option>
+              <option value="Bakery">Bakery</option>
+              <option value="Meat">Meat</option>
+              <option value="Pantry">Pantry</option>
+              <option value="Frozen">Frozen</option>
+              <option value="Beverages">Beverages</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-save">Save Changes</button>
+            <button
+              type="button"
+              class="btn btn-cancel"
+              onclick="closeEditModal()"
+            >
+              Cancel
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <script src="app.js"></script>
+  </body>
+</html>
