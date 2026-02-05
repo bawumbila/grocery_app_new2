@@ -66,6 +66,7 @@ app.get("/api/lists/:listId", async (req, res) => {
         id: item._id.toString(),
         name: item.name,
         quantity: item.quantity,
+        price: item.price || 0,
         category: item.category,
         purchased: item.purchased,
       })),
@@ -172,6 +173,7 @@ app.get("/api/lists/:listId/groceries", async (req, res) => {
       id: item._id.toString(),
       name: item.name,
       quantity: item.quantity,
+      price: item.price || 0,
       category: item.category,
       purchased: item.purchased,
     }));
@@ -202,6 +204,7 @@ app.get("/api/lists/:listId/groceries/:id", async (req, res) => {
       id: item._id.toString(),
       name: item.name,
       quantity: item.quantity,
+      price: item.price || 0,
       category: item.category,
       purchased: item.purchased,
     });
@@ -214,7 +217,7 @@ app.get("/api/lists/:listId/groceries/:id", async (req, res) => {
 // POST create new grocery in a list
 app.post("/api/lists/:listId/groceries", async (req, res) => {
   try {
-    const { name, quantity, category, purchased } = req.body;
+    const { name, quantity, price, category, purchased } = req.body;
 
     if (!name || quantity === undefined) {
       return res.status(400).json({ error: "Name and quantity are required" });
@@ -229,6 +232,7 @@ app.post("/api/lists/:listId/groceries", async (req, res) => {
     const newItem = {
       name,
       quantity: parseInt(quantity),
+      price: price ? parseFloat(price) : 0,
       category: category || "Other",
       purchased: purchased || false,
     };
@@ -242,6 +246,7 @@ app.post("/api/lists/:listId/groceries", async (req, res) => {
       id: addedItem._id.toString(),
       name: addedItem.name,
       quantity: addedItem.quantity,
+      price: addedItem.price,
       category: addedItem.category,
       purchased: addedItem.purchased,
     });
@@ -254,7 +259,7 @@ app.post("/api/lists/:listId/groceries", async (req, res) => {
 // PUT update grocery
 app.put("/api/lists/:listId/groceries/:id", async (req, res) => {
   try {
-    const { name, quantity, category, purchased } = req.body;
+    const { name, quantity, price, category, purchased } = req.body;
 
     const list = await List.findById(req.params.listId);
 
@@ -270,6 +275,7 @@ app.put("/api/lists/:listId/groceries/:id", async (req, res) => {
 
     if (name !== undefined) item.name = name;
     if (quantity !== undefined) item.quantity = parseInt(quantity);
+    if (price !== undefined) item.price = parseFloat(price);
     if (category !== undefined) item.category = category;
     if (purchased !== undefined) item.purchased = purchased;
 
@@ -279,6 +285,7 @@ app.put("/api/lists/:listId/groceries/:id", async (req, res) => {
       id: item._id.toString(),
       name: item.name,
       quantity: item.quantity,
+      price: item.price,
       category: item.category,
       purchased: item.purchased,
     });
@@ -307,6 +314,7 @@ app.delete("/api/lists/:listId/groceries/:id", async (req, res) => {
       id: item._id.toString(),
       name: item.name,
       quantity: item.quantity,
+      price: item.price,
       category: item.category,
       purchased: item.purchased,
     };

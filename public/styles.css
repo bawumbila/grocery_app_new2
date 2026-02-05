@@ -265,6 +265,22 @@ header p {
   gap: 15px;
   font-size: 0.9em;
   color: #6c757d;
+  flex-wrap: wrap;
+}
+
+.price-tag {
+  color: #28a745;
+  font-weight: 600;
+}
+
+.total-cost {
+  margin-top: 20px;
+  padding: 20px;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  border-radius: 12px;
+  text-align: right;
+  font-size: 1.3em;
 }
 
 .category-badge {

@@ -114,7 +114,7 @@ async function loadCurrentList() {
   if (!currentListId) return;
 
   try {
-    const response = await fetch(`${LISTS_API_URL}/${currentListId}`); // here
+    const response = await fetch(`${LISTS_API_URL}/${currentListId}`);
     const list = await response.json();
 
     document.getElementById("listTitle").textContent = list.name;
@@ -248,6 +248,7 @@ async function addGrocery(e) {
 
   const name = document.getElementById("itemName").value.trim();
   const quantity = parseInt(document.getElementById("itemQuantity").value);
+  const price = parseFloat(document.getElementById("itemPrice").value) || 0;
   const category = document.getElementById("itemCategory").value;
 
   if (!name) {
@@ -266,6 +267,7 @@ async function addGrocery(e) {
         body: JSON.stringify({
           name,
           quantity,
+          price,
           category,
           purchased: false,
         }),
@@ -280,6 +282,7 @@ async function addGrocery(e) {
       // Reset form
       document.getElementById("groceryForm").reset();
       document.getElementById("itemQuantity").value = 1;
+      document.getElementById("itemPrice").value = 0;
 
       // Update list count
       await loadLists();
@@ -334,6 +337,7 @@ function openEditModal(id) {
   document.getElementById("editId").value = grocery.id;
   document.getElementById("editName").value = grocery.name;
   document.getElementById("editQuantity").value = grocery.quantity;
+  document.getElementById("editPrice").value = grocery.price || 0;
   document.getElementById("editCategory").value = grocery.category;
 
   document.getElementById("editModal").classList.add("show");
@@ -351,9 +355,10 @@ async function updateGrocery(e) {
 
   if (!currentListId) return;
 
-  const id = parseInt(document.getElementById("editId").value);
+  const id = document.getElementById("editId").value;
   const name = document.getElementById("editName").value.trim();
   const quantity = parseInt(document.getElementById("editQuantity").value);
+  const price = parseFloat(document.getElementById("editPrice").value) || 0;
   const category = document.getElementById("editCategory").value;
 
   const grocery = groceries.find((g) => g.id === id);
@@ -370,6 +375,7 @@ async function updateGrocery(e) {
         body: JSON.stringify({
           name,
           quantity,
+          price,
           category,
           purchased: grocery.purchased,
         }),
@@ -448,33 +454,54 @@ function renderGroceries() {
 
   emptyState.classList.remove("show");
 
+  // Calculate total cost
+  const totalCost = filteredGroceries.reduce((sum, grocery) => {
+    const price = parseFloat(grocery.price) || 0;
+    const quantity = parseInt(grocery.quantity) || 0;
+    return sum + price * quantity;
+  }, 0);
+
   container.innerHTML = filteredGroceries
-    .map(
-      (grocery) => `
+    .map((grocery) => {
+      const price = parseFloat(grocery.price) || 0;
+      const quantity = parseInt(grocery.quantity) || 1;
+      const itemTotal = (price * quantity).toFixed(2);
+
+      return `
         <div class="grocery-item ${grocery.purchased ? "purchased" : ""}">
             <div class="item-left">
                 <input 
                     type="checkbox" 
                     class="checkbox" 
                     ${grocery.purchased ? "checked" : ""}
-                    onchange="togglePurchased(${grocery.id})"
+                    onchange="togglePurchased('${grocery.id}')"
                 >
                 <div class="item-info">
                     <h3>${escapeHtml(grocery.name)}</h3>
                     <div class="item-details">
                         <span>Qty: ${grocery.quantity}</span>
                         <span class="category-badge">${escapeHtml(grocery.category)}</span>
+                        ${price > 0 ? `<span class="price-tag">$${price.toFixed(2)} ea • Total: $${itemTotal}</span>` : ""}
                     </div>
                 </div>
             </div>
             <div class="item-actions">
-                <button class="btn btn-edit" onclick="openEditModal(${grocery.id})">Edit</button>
-                <button class="btn btn-delete" onclick="deleteGrocery(${grocery.id})">Delete</button>
+                <button class="btn btn-edit" onclick="openEditModal('${grocery.id}')">Edit</button>
+                <button class="btn btn-delete" onclick="deleteGrocery('${grocery.id}')">Delete</button>
             </div>
         </div>
-    `,
-    )
+    `;
+    })
     .join("");
+
+  // Add total cost display if any items have prices
+  if (totalCost > 0) {
+    container.innerHTML += `
+            <div class="total-cost">
+                <strong>Total Cost:</strong> $${totalCost.toFixed(2)}
+            </div>
+        `;
+  }
 }
 
 // Modal functions
